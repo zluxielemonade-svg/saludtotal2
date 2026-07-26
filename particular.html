@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salud Total - Para Ti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#14B8A6',
+                        'primary-dark': '#065F56',
+                        secondary: '#10B981',
+                        accent: '#065F56',
+                        dark: '#0f172a',
+                        'dark-light': '#1e293b',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { scroll-behavior: smooth; }
+        .gradient-text {
+            background: linear-gradient(135deg, #14B8A6, #10B981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        }
+        .card-hover { transition: transform 0.4s cubic-bezier(.22,1,.36,1), box-shadow 0.4s cubic-bezier(.22,1,.36,1); }
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(20, 184, 166, 0.15);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .step-number {
+            background: linear-gradient(135deg, #14B8A6, #10B981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+        [data-animate] {
+            opacity: 0;
+            transition-property: opacity, transform, filter;
+            transition-duration: 0.7s;
+            transition-timing-function: cubic-bezier(.22,1,.36,1);
+            will-change: opacity, transform, filter;
+        }
+        [data-animate].visible {
+            opacity: 1;
+            transform: none !important;
+            filter: blur(0) !important;
+        }
+        [data-animate="fade-up"]    { transform: translateY(40px); }
+        [data-animate="fade-down"]  { transform: translateY(-40px); }
+        [data-animate="fade-left"]  { transform: translateX(60px); }
+        [data-animate="fade-right"] { transform: translateX(-60px); }
+        [data-animate="fade-up-scale"]    { transform: translateY(40px) scale(0.92); }
+        [data-animate="zoom-in"]    { transform: scale(0.8); }
+
+        .stagger-1 { transition-delay: 0.05s; }
+        .stagger-2 { transition-delay: 0.12s; }
+        .stagger-3 { transition-delay: 0.20s; }
+        .stagger-4 { transition-delay: 0.28s; }
+        .stagger-5 { transition-delay: 0.36s; }
+        .stagger-6 { transition-delay: 0.44s; }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(20,184,166,0.4); }
+            50% { box-shadow: 0 0 0 14px rgba(20,184,166,0); }
+        }
+        .pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
+
+        @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+        .wiggle-hover:hover { animation: wiggle 0.4s ease-in-out; }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #14B8A6 0%, #34d399 25%, #ffffff 50%, #34d399 75%, #14B8A6 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes gradient-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .gradient-animate { background-size: 200% 200%; animation: gradient-shift 6s ease infinite; }
+
+        .hero-orb {
+            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.12;
+            animation: orb-float 8s ease-in-out infinite alternate;
+        }
+        @keyframes orb-float { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -30px) scale(1.15); } }
+
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 3px; z-index: 9999;
+            background: linear-gradient(90deg, #14B8A6, #10B981);
+            width: 0%; transition: width 0.1s linear;
+        }
+
+        .hero-reveal { overflow: hidden; }
+        .hero-reveal > span {
+            display: inline-block; opacity: 0; transform: translateY(100%);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.22,1,.36,1);
+        }
+        .hero-reveal.visible > span { opacity: 1; transform: translateY(0); }
+        .hero-reveal.delay-1 > span { transition-delay: 0.2s; }
+
+        .whatsapp-float {
+            animation: whatsapp-enter 0.6s cubic-bezier(.22,1,.36,1) 1s both;
+        }
+        @keyframes whatsapp-enter {
+            from { opacity: 0; transform: scale(0) rotate(-180deg); }
+            to   { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        .whatsapp-float:hover { animation: pulse-glow 1.5s ease-in-out infinite; }
+
+        .section-line {
+            width: 0; height: 3px; margin: 0 auto;
+            background: linear-gradient(90deg, #14B8A6, #10B981);
+            border-radius: 2px;
+            transition: width 0.8s cubic-bezier(.22,1,.36,1) 0.3s;
+        }
+        .section-line.visible { width: 80px; }
+
+        .img-hover-zoom { overflow: hidden; }
+        .img-hover-zoom img { transition: transform 0.6s cubic-bezier(.22,1,.36,1); }
+        .img-hover-zoom:hover img { transform: scale(1.08); }
+
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -4px; left: 50%; right: 50%;
+            height: 2px; background: #14B8A6; border-radius: 1px;
+            transition: left 0.3s ease, right 0.3s ease;
+        }
+        .nav-link:hover::after { left: 0; right: 0; }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.08); }
+            70% { transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .bounce-in.visible { animation: bounceIn 0.6s cubic-bezier(.22,1,.36,1) forwards; }
+
+        .footer-link { transition: transform 0.2s ease, color 0.2s ease; }
+        .footer-link:hover { transform: translateX(4px); color: #14B8A6; }
+    </style>
+</head>
+<body class="bg-dark text-white font-sans">
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <a href="../index.html" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold text-white">Salud Total</span>
+                    </div>
+                </a>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#servicios" class="nav-link text-gray-300 hover:text-primary transition-colors">Servicios</a>
+                    <a href="#nosotros" class="nav-link text-gray-300 hover:text-primary transition-colors">Nosotros</a>
+                    <a href="#beneficios" class="nav-link text-gray-300 hover:text-primary transition-colors">Beneficios</a>
+                    <a href="#contacto" class="nav-link text-gray-300 hover:text-primary transition-colors">Contacto</a>
+                    <a href="../index.html" class="text-gray-300 hover:text-white transition-colors text-sm border border-gray-600 hover:border-primary px-4 py-2 rounded-full">
+                        ¿Eres empresa?
+                    </a>
+                    <a href="https://wa.me/528112345678?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20cita%20para%20un%20an%C3%A1lisis%20cl%C3%ADnico."
+                       class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-2.5 rounded-full font-medium hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 wiggle-hover">
+                        Agendar Cita
+                    </a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-light border-t border-gray-700">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#servicios" class="block text-gray-300 hover:text-primary transition-colors py-2">Servicios</a>
+                <a href="#nosotros" class="block text-gray-300 hover:text-primary transition-colors py-2">Nosotros</a>
+                <a href="#beneficios" class="block text-gray-300 hover:text-primary transition-colors py-2">Beneficios</a>
+                <a href="#contacto" class="block text-gray-300 hover:text-primary transition-colors py-2">Contacto</a>
+                <a href="../index.html" class="block text-gray-300 hover:text-white transition-colors py-2 border border-gray-600 rounded-full text-center">¿Eres empresa?</a>
+                <a href="https://wa.me/528112345678" class="block bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-full font-medium text-center">Agendar Cita</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="top" class="hero-gradient min-h-screen flex items-center relative overflow-hidden">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="hero-orb w-96 h-96 bg-primary -top-40 -right-40" style="animation-delay: 0s;"></div>
+            <div class="hero-orb w-96 h-96 bg-secondary -bottom-40 -left-40" style="animation-delay: 3s;"></div>
+            <div class="hero-orb w-64 h-64 bg-emerald-500 top-1/3 left-1/2" style="animation-delay: 5s; opacity: 0.06;"></div>
+            <div class="hero-orb w-48 h-48 bg-teal-400 top-1/4 right-1/4" style="animation-delay: 2s; opacity: 0.05;"></div>
+        </div>
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image: url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2314B8A6' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;);"></div>
+        <div class="absolute top-0 right-0 w-px h-full bg-gradient-to-b from-transparent via-primary/20 to-transparent transform rotate-12 translate-x-40"></div>
+        <div class="absolute top-0 left-0 w-px h-full bg-gradient-to-b from-transparent via-secondary/10 to-transparent transform -rotate-12 -translate-x-40"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div data-animate="fade-up" class="inline-flex items-center bg-primary/10 border border-primary/20 rounded-full px-4 py-2 mb-6">
+                        <span class="w-2 h-2 bg-primary rounded-full mr-2 pulse-glow"></span>
+                        <span class="text-primary text-sm font-medium">Laboratorio Clínico</span>
+                    </div>
+                    <div class="hero-reveal" data-animate="fade-up">
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                            <span class="gradient-text shimmer-text">Laboratorio Clínico</span>
+                            <br>
+                            <span class="text-white">en Monterrey</span>
+                        </h1>
+                    </div>
+                    <p data-animate="fade-up" class="text-gray-400 text-lg md:text-xl mb-8 leading-relaxed">
+                        Cuida tu salud con análisis clínicos, estudios de laboratorio, rayos X y más. Resultados rápidos y confiables para ti y tu familia.
+                    </p>
+                    <div data-animate="fade-up" class="flex flex-col sm:flex-row gap-4 mb-12">
+                        <a href="https://wa.me/528112345678?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20cita%20para%20un%20an%C3%A1lisis%20cl%C3%ADnico."
+                           class="bg-gradient-to-r from-primary to-secondary gradient-animate text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 text-center wiggle-hover">
+                            Agendar Mi Cita
+                        </a>
+                        <a href="#servicios" class="border border-gray-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/5 transition-all duration-300 text-center">
+                            Conocer Servicios
+                        </a>
+                    </div>
+                </div>
+                <div data-animate="fade-left" class="relative">
+                    <div class="absolute -inset-4 border border-primary/10 rounded-3xl rotate-3"></div>
+                    <div class="absolute -inset-8 border border-secondary/5 rounded-3xl -rotate-2"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-primary/20 img-hover-zoom">
+                        <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=600&fit=crop" alt="Paciente Salud Total" class="w-full h-auto object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+                    </div>
+                    <div class="absolute -top-4 -right-4 w-8 h-8 bg-primary rounded-full opacity-40 floating" style="animation-delay: 1s;"></div>
+                    <div class="absolute top-1/2 -right-8 w-4 h-4 bg-secondary rounded-full opacity-30 floating" style="animation-delay: 2s;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="nosotros" class="py-24 bg-dark relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/[0.03] rounded-full blur-3xl"></div>
+        <div class="absolute top-12 right-12 grid grid-cols-5 gap-3 opacity-20">
+            <div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div>
+            <div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div>
+            <div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div><div class="w-2 h-2 bg-primary rounded-full"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <div data-animate="fade-down" class="inline-flex items-center bg-primary/10 border border-primary/20 rounded-full px-5 py-2 mb-6">
+                    <span class="text-primary text-sm font-semibold tracking-wider uppercase">¿Quiénes somos?</span>
+                </div>
+                <h2 data-animate="fade-up" class="text-4xl md:text-5xl lg:text-6xl font-bold mt-4 mb-6">
+                    Más cerca de la salud que todos <span class="gradient-text">merecen.</span>
+                </h2>
+                <div data-animate="fade-up" class="flex items-center justify-center gap-3 mb-6">
+                    <div class="h-px w-12 bg-gradient-to-r from-transparent to-primary"></div>
+                    <div class="w-3 h-3 bg-primary rounded-full pulse-glow"></div>
+                    <div class="h-px w-12 bg-gradient-to-l from-transparent to-primary"></div>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <div class="hidden md:block absolute top-24 left-[16%] right-[16%] h-px bg-gradient-to-r from-primary/0 via-primary/30 to-primary/0"></div>
+                <div data-animate="fade-up" class="stagger-1 group relative">
+                    <div class="absolute -inset-1 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-3xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="relative glass-effect rounded-3xl p-8 card-hover transition-all duration-300 h-full">
+                        <div class="absolute top-0 right-0 w-20 h-20 overflow-hidden rounded-tr-3xl"><div class="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-primary/20 to-transparent"></div></div>
+                        <div class="relative">
+                            <div class="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center mb-6 wiggle-hover shadow-lg shadow-primary/20">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div class="flex items-center gap-3 mb-4"><h3 class="text-2xl font-bold text-white">Misión</h3><div class="h-px flex-1 bg-gradient-to-r from-primary/40 to-transparent"></div></div>
+                            <p class="text-gray-400 leading-relaxed">Transformamos la salud con soluciones integrales, tecnología y un servicio humano para prevenir, diagnosticar y mejorar vidas.</p>
+                        </div>
+                    </div>
+                </div>
+                <div data-animate="fade-up" class="stagger-2 group relative">
+                    <div class="absolute -inset-1 bg-gradient-to-br from-secondary/20 to-green-400/20 rounded-3xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="relative glass-effect rounded-3xl p-8 card-hover transition-all duration-300 h-full">
+                        <div class="absolute top-0 right-0 w-20 h-20 overflow-hidden rounded-tr-3xl"><div class="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-secondary/20 to-transparent"></div></div>
+                        <div class="relative">
+                            <div class="w-16 h-16 bg-gradient-to-br from-secondary to-green-400 rounded-2xl flex items-center justify-center mb-6 wiggle-hover shadow-lg shadow-secondary/20">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </div>
+                            <div class="flex items-center gap-3 mb-4"><h3 class="text-2xl font-bold text-white">Visión</h3><div class="h-px flex-1 bg-gradient-to-r from-secondary/40 to-transparent"></div></div>
+                            <p class="text-gray-400 leading-relaxed">Hacer que la prevención y la atención médica de excelencia sean más accesibles para construir un México más sano y productivo.</p>
+                        </div>
+                    </div>
+                </div>
+                <div data-animate="fade-up" class="stagger-3 group relative">
+                    <div class="absolute -inset-1 bg-gradient-to-br from-accent/20 to-emerald-600/20 rounded-3xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="relative glass-effect rounded-3xl p-8 card-hover transition-all duration-300 h-full">
+                        <div class="absolute top-0 right-0 w-20 h-20 overflow-hidden rounded-tr-3xl"><div class="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-accent/20 to-transparent"></div></div>
+                        <div class="relative">
+                            <div class="w-16 h-16 bg-gradient-to-br from-accent to-emerald-600 rounded-2xl flex items-center justify-center mb-6 wiggle-hover shadow-lg shadow-accent/20">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                            <div class="flex items-center gap-3 mb-4"><h3 class="text-2xl font-bold text-white">Propósito</h3><div class="h-px flex-1 bg-gradient-to-r from-accent/40 to-transparent"></div></div>
+                            <p class="text-gray-400 leading-relaxed">Acercamos soluciones de salud que cuidan el bienestar de personas y organizaciones con calidad, tecnología y trato humano.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="servicios" class="py-24 bg-dark-light relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary/5 rounded-full blur-3xl -translate-x-1/3 translate-y-1/3"></div>
+        <div class="absolute top-0 left-0 w-32 h-32">
+            <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-primary/40 to-transparent"></div>
+            <div class="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-primary/40 to-transparent"></div>
+        </div>
+        <div class="absolute bottom-0 right-0 w-32 h-32">
+            <div class="absolute bottom-0 right-0 w-full h-px bg-gradient-to-l from-primary/40 to-transparent"></div>
+            <div class="absolute bottom-0 right-0 h-full w-px bg-gradient-to-t from-primary/40 to-transparent"></div>
+        </div>
+        <div class="absolute top-0 right-20 w-px h-40 bg-gradient-to-b from-primary/20 to-transparent transform rotate-12"></div>
+        <div class="absolute bottom-0 left-20 w-px h-40 bg-gradient-to-t from-secondary/20 to-transparent transform -rotate-12"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <div data-animate="fade-down" class="inline-flex items-center bg-primary/10 border border-primary/20 rounded-full px-5 py-2 mb-6">
+                    <span class="text-primary text-sm font-semibold tracking-wider uppercase">Nuestros servicios</span>
+                </div>
+                <h2 data-animate="fade-up" class="text-4xl md:text-5xl font-bold mt-4 mb-6">
+                    Servicios de <span class="gradient-text">Laboratorio Clínico</span>
+                </h2>
+                <div data-animate="fade-up" class="flex items-center justify-center gap-3 mb-6">
+                    <div class="h-px w-12 bg-gradient-to-r from-transparent to-primary"></div>
+                    <div class="w-3 h-3 bg-primary rounded-full pulse-glow"></div>
+                    <div class="h-px w-12 bg-gradient-to-l from-transparent to-primary"></div>
+                </div>
+                <p data-animate="fade-up" class="text-gray-400 text-lg max-w-3xl mx-auto">
+                    Soluciones integrales de análisis clínico para ti y tu familia en Monterrey y zona metropolitana.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div data-animate="fade-up-scale" class="stagger-1 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Química Sanguínea" data-desc="Estudios completos de química sanguínea para el diagnóstico y seguimiento de tu salud."
+                     data-img="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&h=400&fit=crop"
+                     data-link="quimica-sanguinea-particular.html" data-items="Química sanguínea de 6 elementos,Química sanguínea de 24 elementos,Química sanguínea de 35 elementos,Perfil lipídico y de riesgo cardiovascular">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&h=400&fit=crop" alt="Química Sanguínea" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Química Sanguínea</h3>
+                        <p class="text-gray-400 text-sm mb-4">Estudios completos de química sanguínea para el diagnóstico y seguimiento de tu salud.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Química sanguínea de 6 elementos</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Química sanguínea de 24 elementos</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Perfil lipídico y de riesgo cardiovascular</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+
+                <div data-animate="fade-up-scale" class="stagger-2 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Biometría Hemática" data-desc="Análisis completo del conteo sanguíneo para detectar alteraciones en glóbulos rojos, blancos y plaquetas."
+                     data-img="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&h=400&fit=crop"
+                     data-link="biometria-hematica-particular.html" data-items="Biometría hemática completa,Velocidad de sedimentación,Fórmula leucocitaria,Hemoglobina y hematocrito">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600&h=400&fit=crop" alt="Biometría Hemática" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Biometría Hemática</h3>
+                        <p class="text-gray-400 text-sm mb-4">Análisis completo del conteo sanguíneo para detectar alteraciones en glóbulos rojos, blancos y plaquetas.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Biometría hemática completa</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Velocidad de sedimentación</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Fórmula leucocitaria</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+
+                <div data-animate="fade-up-scale" class="stagger-3 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Perfiles Hormonales" data-desc="Estudios especializados de hormonas para el diagnóstico y seguimiento de condiciones endocrinas."
+                     data-img="https://images.unsplash.com/photo-1581093458791-9d42e3c7e117?w=600&h=400&fit=crop"
+                     data-link="perfiles-hormonales-particular.html" data-items="Perfil tiroideo completo,Perfil hormonal femenino,Perfil hormonal masculino,Cortisol e insulina">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1581093458791-9d42e3c7e117?w=600&h=400&fit=crop" alt="Perfiles Hormonales" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Perfiles Hormonales</h3>
+                        <p class="text-gray-400 text-sm mb-4">Estudios especializados de hormonas para el diagnóstico y seguimiento de condiciones endocrinas.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Perfil tiroideo completo</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Perfil hormonal femenino</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Perfil hormonal masculino</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+
+                <div data-animate="fade-up-scale" class="stagger-4 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Exámenes de Orina" data-desc="Análisis completos de orina para el diagnóstico de infecciones, enfermedades renales y metabólicas."
+                     data-img="https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=600&h=400&fit=crop"
+                     data-link="examenes-de-orina-particular.html" data-items="Examen general de orina,Urocultivo con antibiograma,Coproparasitoscópico,Examen de sedimentación">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=600&h=400&fit=crop" alt="Exámenes de Orina" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Exámenes de Orina</h3>
+                        <p class="text-gray-400 text-sm mb-4">Análisis completos de orina para el diagnóstico de infecciones, enfermedades renales y metabólicas.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Examen general de orina</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Urocultivo con antibiograma</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Coproparasitoscópico</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+
+                <div data-animate="fade-up-scale" class="stagger-5 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Rayos X Digital" data-desc="Servicio de rayos X digital de alta calidad. Equipo de última generación con menor radiación."
+                     data-img="https://images.unsplash.com/photo-1551076805-e1869033e561?w=600&h=400&fit=crop"
+                     data-link="rayos-x-digital-particular.html" data-items="Radiografías de tórax (frente y lateral),Radiografías de columna (cervical, dorsal, lumbar),Radiografías de extremidades,Equipo portátil digital">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?w=600&h=400&fit=crop" alt="Rayos X Digital" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Rayos X Digital</h3>
+                        <p class="text-gray-400 text-sm mb-4">Servicio de rayos X digital de alta calidad. Equipo de última generación con menor radiación.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Radiografías de tórax</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Radiografías de columna</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Equipo portátil de alta frecuencia</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+
+                <div data-animate="fade-up-scale" class="stagger-6 bg-dark rounded-3xl overflow-hidden card-hover transition-all duration-300 border border-gray-800 cursor-pointer service-card"
+                     data-title="Antidoping y Alcoholimetría" data-desc="Procesos rápidos, confiables y confidenciales para pruebas de antidoping y alcoholimetría."
+                     data-img="https://images.unsplash.com/photo-1576671081837-490002072754?w=600&h=400&fit=crop"
+                     data-link="antidoping-alcoholimetria-particular.html" data-items="Prueba de 5 drogas en orina,Prueba de 10 drogas en orina,Alcoholimetría certificada,Cadena de custodia documentada">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1576671081837-490002072754?w=600&h=400&fit=crop" alt="Antidoping y Alcoholimetría" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-3">Antidoping y Alcoholimetría</h3>
+                        <p class="text-gray-400 text-sm mb-4">Procesos rápidos, confiables y confidenciales para pruebas de antidoping y alcoholimetría.</p>
+                        <ul class="space-y-2 mb-6">
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Prueba de 5 y 10 drogas</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Alcoholimetría certificada</li>
+                            <li class="flex items-center text-gray-300 text-sm"><svg class="w-4 h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>Cadena de custodia documentada</li>
+                        </ul>
+                        <span class="inline-flex items-center text-primary font-medium">Ver detalles <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits -->
+    <section id="beneficios" class="py-24 bg-dark relative overflow-hidden">
+        <div class="absolute top-1/4 left-0 w-96 h-96 bg-secondary/5 rounded-full blur-3xl -translate-x-1/2"></div>
+        <div class="absolute bottom-0 right-1/4 w-72 h-72 bg-emerald-500/5 rounded-full blur-3xl translate-y-1/3"></div>
+        <div class="absolute bottom-12 left-12 grid grid-cols-4 gap-3 opacity-15">
+            <div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div>
+            <div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div><div class="w-1.5 h-1.5 bg-secondary rounded-full"></div>
+        </div>
+        <div class="absolute top-0 right-0 w-32 h-32">
+            <div class="absolute top-0 right-0 w-full h-px bg-gradient-to-l from-secondary/30 to-transparent"></div>
+            <div class="absolute top-0 right-0 h-full w-px bg-gradient-to-b from-secondary/30 to-transparent"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <div data-animate="fade-down" class="inline-flex items-center bg-secondary/10 border border-secondary/20 rounded-full px-5 py-2 mb-6">
+                    <span class="text-secondary text-sm font-semibold tracking-wider uppercase">Beneficios</span>
+                </div>
+                <h2 data-animate="fade-up" class="text-4xl md:text-5xl font-bold mt-4 mb-6">
+                    Beneficios para <span class="gradient-text">ti y tu familia</span>
+                </h2>
+                <div data-animate="fade-up" class="flex items-center justify-center gap-3 mb-6">
+                    <div class="h-px w-12 bg-gradient-to-r from-transparent to-secondary"></div>
+                    <div class="w-3 h-3 bg-secondary rounded-full pulse-glow"></div>
+                    <div class="h-px w-12 bg-gradient-to-l from-transparent to-secondary"></div>
+                </div>
+                <p data-animate="fade-up" class="text-gray-400 text-lg max-w-3xl mx-auto">
+                    Resultados que impactan positivamente tu salud y bienestar.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div data-animate="fade-up" class="stagger-1 text-center p-8 rounded-3xl glass-effect card-hover transition-all duration-300">
+                    <div class="w-20 h-20 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center mx-auto mb-6 wiggle-hover">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Resultados rápidos</h3>
+                    <p class="text-gray-400 text-sm">Entrega ágil de estudios de laboratorio para decisiones oportunas.</p>
+                </div>
+                <div data-animate="fade-up" class="stagger-2 text-center p-8 rounded-3xl glass-effect card-hover transition-all duration-300">
+                    <div class="w-20 h-20 bg-gradient-to-br from-secondary to-green-400 rounded-2xl flex items-center justify-center mx-auto mb-6 wiggle-hover">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Atención personalizada</h3>
+                    <p class="text-gray-400 text-sm">Trato humano y profesional para cada paciente.</p>
+                </div>
+                <div data-animate="fade-up" class="stagger-3 text-center p-8 rounded-3xl glass-effect card-hover transition-all duration-300">
+                    <div class="w-20 h-20 bg-gradient-to-br from-accent to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-6 wiggle-hover">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Tecnología de punta</h3>
+                    <p class="text-gray-400 text-sm">Equipo moderno de laboratorio y rayos X digital.</p>
+                </div>
+                <div data-animate="fade-up" class="stagger-4 text-center p-8 rounded-3xl glass-effect card-hover transition-all duration-300">
+                    <div class="w-20 h-20 bg-gradient-to-br from-orange-500 to-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-6 wiggle-hover">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Precios accesibles</h3>
+                    <p class="text-gray-400 text-sm">Estudios de calidad a precios competitivos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section class="py-24 bg-dark-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span data-animate="fade-up" class="text-primary font-semibold text-sm uppercase tracking-wider">Metodología</span>
+                <h2 data-animate="fade-up" class="text-4xl md:text-5xl font-bold mt-4 mb-6">Proceso de <span class="gradient-text">Trabajo</span></h2>
+                <div data-animate="fade-up" class="section-line mb-6"></div>
+                <p data-animate="fade-up" class="text-gray-400 text-lg max-w-3xl mx-auto">Metodología probada para resultados excepcionales.</p>
+            </div>
+            <div class="grid md:grid-cols-5 gap-8">
+                <div data-animate="fade-up" class="stagger-1 text-center p-6"><div class="step-number text-6xl font-bold mb-4">01</div><h3 class="text-xl font-bold text-white mb-3">Diagnóstico</h3><p class="text-gray-400 text-sm">Analizamos tus necesidades específicas de salud.</p></div>
+                <div data-animate="fade-up" class="stagger-2 text-center p-6"><div class="step-number text-6xl font-bold mb-4">02</div><h3 class="text-xl font-bold text-white mb-3">Planeación</h3><p class="text-gray-400 text-sm">Diseñamos un plan personalizado para ti.</p></div>
+                <div data-animate="fade-up" class="stagger-3 text-center p-6"><div class="step-number text-6xl font-bold mb-4">03</div><h3 class="text-xl font-bold text-white mb-3">Análisis</h3><p class="text-gray-400 text-sm">Realizamos los estudios con equipo de última generación.</p></div>
+                <div data-animate="fade-up" class="stagger-4 text-center p-6"><div class="step-number text-6xl font-bold mb-4">04</div><h3 class="text-xl font-bold text-white mb-3">Resultados</h3><p class="text-gray-400 text-sm">Entregamos resultados en formato digital.</p></div>
+                <div data-animate="fade-up" class="stagger-5 text-center p-6"><div class="step-number text-6xl font-bold mb-4">05</div><h3 class="text-xl font-bold text-white mb-3">Seguimiento</h3><p class="text-gray-400 text-sm">Damos seguimiento a tu salud continuamente.</p></div>
+            </div>
+            <div class="text-center mt-12">
+                <a data-animate="fade-up" href="https://wa.me/528112345678?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20cita%20para%20un%20an%C3%A1lisis%20cl%C3%ADnico."
+                   class="inline-flex items-center bg-gradient-to-r from-primary to-secondary gradient-animate text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 wiggle-hover">
+                    Agendar Cita por WhatsApp
+                    <svg class="w-5 h-5 ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location -->
+    <section class="py-24 bg-dark-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span data-animate="fade-up" class="text-primary font-semibold text-sm uppercase tracking-wider">Cobertura</span>
+                <h2 data-animate="fade-up" class="text-4xl md:text-5xl font-bold mt-4 mb-6">Nuestra <span class="gradient-text">Sucursal</span></h2>
+                <div data-animate="fade-up" class="section-line mb-6"></div>
+                <p data-animate="fade-up" class="text-gray-400 text-lg max-w-3xl mx-auto">Atendemos en Monterrey y zona metropolitana.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div data-animate="fade-right" class="bg-dark rounded-3xl p-8 border border-gray-800">
+                    <h3 class="text-2xl font-bold text-white mb-6">Monterrey</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center flex-shrink-0 wiggle-hover"><svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
+                            <div><p class="text-gray-300">Av. Universidad 100-LOCAL 3, Anáhuac, 66450</p><p class="text-gray-400 text-sm">San Nicolás de los Garza, N.L.</p></div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center flex-shrink-0 wiggle-hover"><svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></div>
+                            <a href="tel:+528112345678" class="text-gray-300 hover:text-primary transition-colors">+52 81 1234 5678</a>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center flex-shrink-0 wiggle-hover"><svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                            <p class="text-gray-300">Lun – Vie: 7:00 – 19:00 | Sáb: 7:00 – 14:00</p>
+                        </div>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Av.+Universidad+100+Anahuac+San+Nicolas+de+los+Garza" target="_blank" class="inline-flex items-center mt-8 text-primary font-medium hover:text-secondary transition-colors">Cómo llegar <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></a>
+                </div>
+                <div data-animate="fade-left" class="rounded-3xl overflow-hidden h-96 img-hover-zoom">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3595.875!2d-100.291!3d25.718!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjXCsDQzJzA0LjgiTiAxMDDCsDE3JzI3LjYiVw!5e0!3m2!1ses!2smx!4v1234567890" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contacto" class="py-24 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span data-animate="fade-right" class="text-primary font-semibold text-sm uppercase tracking-wider">Contacto Directo</span>
+                    <h2 data-animate="fade-right" class="text-4xl md:text-5xl font-bold mt-4 mb-6">¿Listo para mejorar tu <span class="gradient-text">salud</span>?</h2>
+                    <p data-animate="fade-right" class="text-gray-400 text-lg mb-8">Conversa con un especialista por WhatsApp y recibe atención personalizada en minutos.</p>
+                    <div data-animate="fade-right" class="flex flex-col sm:flex-row gap-4 mb-8">
+                        <a href="https://wa.me/528112345678?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20cita%20para%20un%20an%C3%A1lisis%20cl%C3%ADnico."
+                           class="inline-flex items-center justify-center bg-gradient-to-r from-primary to-secondary gradient-animate text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 wiggle-hover">
+                            <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            Contactar por WhatsApp
+                        </a>
+                        <a href="tel:+528112345678" class="inline-flex items-center justify-center border border-gray-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/5 transition-all duration-300">
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            +52 81 1234 5678
+                        </a>
+                    </div>
+                </div>
+                <div data-animate="fade-left">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Resultados rápidos</span></div>
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Precios accesibles</span></div>
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Cobertura en Monterrey</span></div>
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Equipo certificado</span></div>
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Tecnología moderna</span></div>
+                        <div class="flex items-center space-x-3 p-4 rounded-2xl bg-dark-light border border-gray-800 card-hover"><div class="w-10 h-10 bg-secondary/20 rounded-xl flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-secondary" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div><span class="text-gray-300 text-sm">Atención cercana</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-dark-light border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center pulse-glow"><svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
+                        <span class="text-lg font-bold text-white">Salud Total</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Laboratorio clínico para pacientes particulares y empresas en Monterrey, N.L.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Servicios</h4>
+                    <ul class="space-y-2">
+                        <li><a href="quimica-sanguinea-particular.html" class="footer-link text-gray-400 text-sm">Química Sanguínea</a></li>
+                        <li><a href="biometria-hematica-particular.html" class="footer-link text-gray-400 text-sm">Biometría Hemática</a></li>
+                        <li><a href="perfiles-hormonales-particular.html" class="footer-link text-gray-400 text-sm">Perfiles Hormonales</a></li>
+                        <li><a href="examenes-de-orina-particular.html" class="footer-link text-gray-400 text-sm">Exámenes de Orina</a></li>
+                        <li><a href="rayos-x-digital-particular.html" class="footer-link text-gray-400 text-sm">Rayos X Digital</a></li>
+                        <li><a href="antidoping-alcoholimetria-particular.html" class="footer-link text-gray-400 text-sm">Antidoping y Alcoholimetría</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2">
+                        <li><a href="tel:+528112345678" class="footer-link text-gray-400 text-sm">+52 81 1234 5678</a></li>
+                        <li><span class="text-gray-400 text-sm">Av. Universidad 100, San Nicolás</span></li>
+                        <li><span class="text-gray-400 text-sm">Monterrey, N.L.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="footer-link text-gray-400 text-sm">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="footer-link text-gray-400 text-sm">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center">
+                <p class="text-gray-400 text-sm">© 2026 Salud Total. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Service Modal -->
+    <div id="serviceModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="modalOverlay"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl transform transition-all" id="modalContent">
+                <div class="relative h-56 overflow-hidden">
+                    <img id="modalImg" src="" alt="" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    <button id="closeModal" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                    <div class="absolute bottom-4 left-6 right-6"><h3 id="modalTitle" class="text-2xl font-bold text-white"></h3></div>
+                </div>
+                <div class="p-6">
+                    <p id="modalDesc" class="text-gray-600 text-base mb-6 leading-relaxed"></p>
+                    <h4 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Incluye:</h4>
+                    <ul id="modalItems" class="space-y-3 mb-6"></ul>
+                    <div class="flex gap-4">
+                        <a id="modalLink" href="#" class="flex-1 bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-full font-semibold text-center hover:shadow-lg hover:shadow-primary/30 transition-all duration-300">Ver más detalles</a>
+                        <a href="https://wa.me/528112345678" class="flex-1 border-2 border-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold text-center hover:bg-gray-50 transition-all duration-300">Contactar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp -->
+    <a href="https://wa.me/528112345678?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20cita%20para%20un%20an%C3%A1lisis%20cl%C3%ADnico."
+       class="whatsapp-float fixed bottom-8 right-8 w-16 h-16 bg-green-500 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-all duration-300 hover:scale-110 z-50">
+        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <script>
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => { mobileMenu.classList.toggle('hidden'); mobileMenu.style.animation = 'slideInUp 0.3s ease forwards'; });
+        mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        const navbar = document.getElementById('navbar');
+        const progressBar = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) { navbar.classList.add('bg-dark/95', 'backdrop-blur-lg', 'shadow-lg'); }
+            else { navbar.classList.remove('bg-dark/95', 'backdrop-blur-lg', 'shadow-lg'); }
+            progressBar.style.width = ((window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100) + '%';
+        });
+
+        const animObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); animObserver.unobserve(entry.target); } });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('[data-animate]').forEach(el => animObserver.observe(el));
+
+        setTimeout(() => { document.querySelectorAll('.hero-reveal').forEach(el => el.classList.add('visible')); }, 300);
+
+        const sectionObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); sectionObserver.unobserve(entry.target); } });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.section-line').forEach(el => sectionObserver.observe(el));
+
+        const modal = document.getElementById('serviceModal');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalItems = document.getElementById('modalItems');
+        const modalLink = document.getElementById('modalLink');
+
+        function openModal(card) {
+            modalImg.src = card.dataset.img; modalImg.alt = card.dataset.title;
+            modalTitle.textContent = card.dataset.title; modalDesc.textContent = card.dataset.desc;
+            modalLink.href = card.dataset.link;
+            modalItems.innerHTML = card.dataset.items.split(',').map(item =>
+                `<li class="flex items-center text-gray-700"><svg class="w-5 h-5 text-primary mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg><span>${item.trim()}</span></li>`
+            ).join('');
+            modal.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => { modalOverlay.style.opacity = '0'; modalContent.style.transform = 'scale(0.9) translateY(30px)'; modalContent.style.opacity = '0';
+                requestAnimationFrame(() => { modalOverlay.style.transition = 'opacity 0.35s ease'; modalOverlay.style.opacity = '1';
+                    modalContent.style.transition = 'transform 0.4s cubic-bezier(.22,1,.36,1), opacity 0.4s ease'; modalContent.style.transform = 'scale(1) translateY(0)'; modalContent.style.opacity = '1'; });
+            });
+        }
+        function closeModal() {
+            modalOverlay.style.transition = 'opacity 0.25s ease'; modalOverlay.style.opacity = '0';
+            modalContent.style.transition = 'transform 0.25s ease, opacity 0.25s ease'; modalContent.style.transform = 'scale(0.95) translateY(10px)'; modalContent.style.opacity = '0';
+            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 260);
+        }
+        document.querySelectorAll('.service-card').forEach(card => card.addEventListener('click', () => openModal(card)));
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', closeModal);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        const orbs = document.querySelectorAll('.hero-orb');
+        window.addEventListener('mousemove', e => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            orbs.forEach((orb, i) => { const f = (i + 1) * 0.6; orb.style.transform = `translate(${x * f}px, ${y * f}px)`; });
+        });
+    </script>
+</body>
+</html>
